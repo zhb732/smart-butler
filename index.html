@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能大管家 - 胶粘剂行业协会智能助手</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        .chat-container {
+            padding: 20px;
+            height: 400px;
+            overflow-y: auto;
+            background: #f5f5f5;
+        }
+        .message {
+            margin-bottom: 15px;
+            clear: both;
+        }
+        .message.user {
+            text-align: right;
+        }
+        .message.assistant {
+            text-align: left;
+        }
+        .message .bubble {
+            display: inline-block;
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+        .message.user .bubble {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        .message.assistant .bubble {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .input-area input:focus {
+            border-color: #667eea;
+        }
+        .input-area button {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .input-area button:hover {
+            background: #5568d3;
+        }
+        .input-area button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .typing {
+            color: #999;
+            font-style: italic;
+            padding: 10px 20px;
+            display: none;
+        }
+        .typing.active {
+            display: block;
+        }
+        .quick-actions {
+            padding: 15px 20px;
+            background: #f9f9f9;
+            border-top: 1px solid #eee;
+        }
+        .quick-actions h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .quick-actions .btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .quick-actions button {
+            padding: 8px 16px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .quick-actions button:hover {
+            background: #667eea;
+            color: white;
+        }
+        .features {
+            padding: 30px;
+            background: #f9f9f9;
+        }
+        .features h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .features .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .features .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .features .card:hover {
+            transform: translateY(-5px);
+        }
+        .features .card .icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        .features .card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        .features .card p {
+            font-size: 14px;
+            color: #666;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 智能大管家</h1>
+            <p>胶粘剂行业协会智能助手</p>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message assistant">
+                <div class="bubble">
+                    你好！我是智能大管家，胶粘剂行业协会的智能助手。<br><br>
+                    我可以帮你：<br>
+                    📊 搜索行业资讯和动态<br>
+                    📝 生成行业报告和文档<br>
+                    🎯 分析市场趋势和竞争对手<br>
+                    📅 协助任务管理和日程安排<br><br>
+                    请告诉我你需要什么帮助！
+                </div>
+            </div>
+        </div>
+
+        <div class="typing" id="typing">
+            <span class="loading"></span> 智能大管家正在思考...
+        </div>
+
+        <div class="quick-actions">
+            <h3>快速操作</h3>
+            <div class="btns">
+                <button onclick="quickAction('搜索胶粘剂行业最新动态')">📊 搜索行业动态</button>
+                <button onclick="quickAction('生成胶粘剂市场分析报告')">📝 生成分析报告</button>
+                <button onclick="quickAction('分析当前市场趋势')">📈 分析市场趋势</button>
+                <button onclick="quickAction('帮我制定工作计划')">📅 制定工作计划</button>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="messageInput" placeholder="输入你的问题..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()" id="sendBtn">发送</button>
+        </div>
+    </div>
+
+    <div class="container" style="margin-top: 30px;">
+        <div class="features">
+            <h2>✨ 核心功能</h2>
+            <div class="grid">
+                <div class="card">
+                    <div class="icon">🔍</div>
+                    <h3>行业资讯</h3>
+                    <p>实时搜索胶粘剂行业最新动态</p>
+                </div>
+                <div class="card">
+                    <div class="icon">📝</div>
+                    <h3>文档生成</h3>
+                    <p>快速生成专业报告和文档</p>
+                </div>
+                <div class="card">
+                    <div class="icon">📊</div>
+                    <h3>数据分析</h3>
+                    <p>深入分析市场趋势和数据</p>
+                </div>
+                <div class="card">
+                    <div class="icon">💬</div>
+                    <h3>智能对话</h3>
+                    <p>专业的行业知识和建议</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.getElementById('typing');
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function quickAction(message) {
+            messageInput.value = message;
+            sendMessage();
+        }
+
+        function addMessage(content, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.innerHTML = content.replace(/\n/g, '<br>');
+
+            messageDiv.appendChild(bubble);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // 添加用户消息
+            addMessage(message, true);
+            messageInput.value = '';
+            sendBtn.disabled = true;
+
+            // 显示正在输入
+            typingIndicator.classList.add('active');
+
+            try {
+                // 模拟API调用（实际使用时需要替换为真实的API地址）
+                const response = await simulateAIResponse(message);
+
+                // 移除正在输入
+                typingIndicator.classList.remove('active');
+
+                // 添加AI回复
+                addMessage(response, false);
+            } catch (error) {
+                typingIndicator.classList.remove('active');
+                addMessage('抱歉，处理你的请求时出现了错误。请稍后再试。', false);
+            }
+
+            sendBtn.disabled = false;
+        }
+
+        // 模拟AI回复（实际使用时需要连接到真实的Agent API）
+        async function simulateAIResponse(message) {
+            // 模拟网络延迟
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            const lowerMessage = message.toLowerCase();
+
+            // 简单的关键词匹配回复
+            if (lowerMessage.includes('搜索') || lowerMessage.includes('动态') || lowerMessage.includes('新闻')) {
+                return '正在为你搜索胶粘剂行业最新动态...\n\n【最新行业动态】\n1. 环保型胶粘剂市场需求持续增长\n2. 新型水性胶粘剂技术取得突破\n3. 全球胶粘剂市场规模预计2024年达到600亿美元\n\n需要我深入分析某个方面吗？';
+            } else if (lowerMessage.includes('报告') || lowerMessage.includes('分析')) {
+                return '正在生成胶粘剂市场分析报告...\n\n【胶粘剂市场分析报告】\n\n一、市场概述\n2023年全球胶粘剂市场规模达到550亿美元，年复合增长率约5.2%。\n\n二、主要趋势\n• 环保型产品需求增长\n• 新技术应用不断涌现\n• 亚洲市场增长最快\n\n三、发展建议\n建议加强研发投入，重点关注环保和智能化方向。\n\n需要我生成完整的PDF报告吗？';
+            } else if (lowerMessage.includes('趋势') || lowerMessage.includes('市场')) {
+                return '【市场趋势分析】\n\n当前胶粘剂行业的主要趋势：\n\n1. 环保化\n   - 水性胶粘剂成为主流\n   - 低VOC产品需求增长\n\n2. 智能化\n   - 智能制造技术应用\n   - 自动化生产线普及\n\n3. 高性能化\n   - 耐高温、耐低温产品\n   - 特殊用途胶粘剂开发\n\n需要我详细分析某个趋势吗？';
+            } else if (lowerMessage.includes('计划') || lowerMessage.includes('任务') || lowerMessage.includes('日程')) {
+                return '【工作计划助手】\n\n我可以帮你制定工作计划，请告诉我：\n\n1. 计划的主题是什么？\n2. 需要完成哪些任务？\n3. 时间安排是怎样的？\n\n例如："帮我制定本月的工作计划，重点是完成市场调研报告和客户拜访"\n\n我就可以为你生成详细的工作计划！';
+            } else {
+                return `我收到了你的消息："${message}"\n\n作为胶粘剂行业协会的智能助手，我可以帮你：\n\n🔍 搜索行业资讯\n📝 生成专业文档\n📊 分析市场数据\n📅 制定工作计划\n\n请告诉我你需要什么帮助！`;
+            }
+        }
+    </script>
+</body>
+</html>
